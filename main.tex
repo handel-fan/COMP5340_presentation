@@ -1,0 +1,45 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% Adapted from the supplied Parsing Python with Haskell and Lowering to MLIR
+% article template. Default Beamer theme; original listing colors retained.
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+% Beamer loads hyperref itself. Its layout replaces article's geometry.
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamercolor{frametitle}{fg=black}
+\setbeamercolor{title}{fg=black}
+\setbeamercolor{structure}{fg=blue!75!black}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{green!50!black},
+  breaklines=true,
+  frame=single,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false
+}
+\lstdefinelanguage{Lean}{
+  morekeywords={def,theorem,let,in,if,then,else,by,rfl,true,false,Nat,return},
+  sensitive=true,
+  morecomment=[l]{--},
+  morestring=[b]"
+}
+
+\title{TensorLib: Towards High-Performance Verified Computation}
+\subtitle{COMP5340 -- Compiler Construction}
+\author{Jegannarayanan Sivakasiulaganathan}
+\date{December 2026}
+
+\begin{document}
+\input{sections/01_motivation}
+\input{sections/02_compiler_frontend}
+\input{sections/03_translation}
+\input{sections/04_progress}
+\end{document}

@@ -1,0 +1,87 @@
+\section{Translation and code generation}
+
+\begin{frame}[fragile]{Lean-to-Python Translation}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Lean}
+\begin{lstlisting}[language=Lean]
+let x := 5
+f x y
+x + y
+true
+[1, 2, 3]
+if p then a else b
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Python}
+\begin{lstlisting}[language=Python]
+x = 5
+f(x, y)
+x + y
+True
+[1, 2, 3]
+a if p else b
+\end{lstlisting}
+    \end{column}
+  \end{columns}
+  \medskip
+  \begin{itemize}
+    \item Recognize source constructs in the compiler representation.
+    \item Translate them into corresponding target-language constructs.
+    \item Restrict the supported subset to operations with understood semantics.
+  \end{itemize}
+  {\scriptsize Illustrative mappings; not a claim that every construct is implemented.}
+\end{frame}
+
+\begin{frame}[fragile]{Translating Functions and Tensor Operations}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Lean}
+\begin{lstlisting}[language=Lean]
+def add (x y : Nat) : Nat :=
+  x + y
+\end{lstlisting}
+\begin{lstlisting}[language=Lean]
+let c := matmul a b
+let d := add c b
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Python / PyTorch}
+\begin{lstlisting}[language=Python]
+def add(x, y):
+    return x + y
+\end{lstlisting}
+\begin{lstlisting}[language=Python]
+c = torch.matmul(a, b)
+d = torch.add(c, b)
+\end{lstlisting}
+    \end{column}
+  \end{columns}
+  \medskip
+  The transpiler must recognize the operation, translate arguments, and emit
+  target expressions while preserving the relationships between intermediate values.
+  \medskip
+
+  {\scriptsize Illustrative tensor-operation names; verify against the implementation.}
+  % TODO: Substitute one actual generated Python artifact, if available.
+\end{frame}
+
+\begin{frame}[fragile]{A Special Intermediate Representation}
+  StableHLO, expressed using MLIR, represents tensor operations in a form that
+  specialized compilers can process.
+\begin{lstlisting}
+func.func @matmul(%x: tensor<2x2xf32>,
+                  %y: tensor<2x2xf32>) -> tensor<2x2xf32> {
+  %z = stablehlo.dot %x, %y
+    : (tensor<2x2xf32>, tensor<2x2xf32>) -> tensor<2x2xf32>
+  return %z : tensor<2x2xf32>
+}
+\end{lstlisting}
+  The representation specifies the computation, shape, and element type.
+  Existing downstream infrastructure can lower it toward executable code.
+  % Earlier direct-emission POC, reconstructed from the previously discussed example.
+  % TODO: Compare with artifacts/matmul.mlir before presenting.
+  % No detailed MLIR dialect, GPU architecture, PTX, or lowering lecture.
+\end{frame}

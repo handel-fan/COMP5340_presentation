@@ -1,0 +1,75 @@
+\section{Current progress and research challenges}
+
+\begin{frame}{What Has Been Accomplished?}
+  \begin{itemize}
+    \item Custom compiler pass operating on early LCNF.
+    \item Traversal and inspection of declarations and function applications.
+    \item Experiments with recovering tensor shape and element type.
+    \item Experiments with typed tensor wrappers and metadata tagging.
+    \item Python/PyTorch translation proof of concept.
+    \item Direct StableHLO emission proof of concept for matrix multiplication.
+  \end{itemize}
+  \medskip
+  \textbf{Current scope:} Proofs of concept and compiler experiments; general
+  language coverage and end-to-end numerical guarantees remain research goals.
+  % TODO: Verify each reported milestone against the latest thesis source and artifacts.
+  % Insert one actual trace or generated artifact as evidence if time permits.
+\end{frame}
+
+\begin{frame}{Challenge: Translating Between Languages}
+  \begin{itemize}
+    \item Lean and Python represent computations differently.
+    \item Local bindings and function applications must become valid Python constructs.
+    \item Tensor-specific operations need appropriate target equivalents.
+    \item Shape and element type may need to be recovered from the source representation.
+    \item Earlier compiler transformations may change the information available to the pass.
+  \end{itemize}
+  \medskip
+  \textbf{Compiler design question:} What subset of Lean can be translated reliably,
+  and how should unsupported constructs be handled?
+\end{frame}
+
+\begin{frame}[fragile]{Challenge: Compile-Time Versus Runtime Tensors}
+  \textbf{Explicitly specified contents}
+\begin{lstlisting}[language=Python]
+a = torch.tensor([[1, 2], [3, 4]])
+\end{lstlisting}
+  \textbf{Programmatically constructed contents}
+\begin{lstlisting}[language=Python]
+b = torch.ones((100, 100))
+\end{lstlisting}
+  \textbf{Externally loaded contents}
+\begin{lstlisting}[language=Python]
+c = torch.from_numpy(np.load("data.npy"))
+\end{lstlisting}
+  Shape and dtype may be statically known even when contents are unknown.
+  Known contents offer constant-folding opportunities; external contents require runtime loading.
+  % These are motivating examples, not a claim of implemented loading support.
+\end{frame}
+
+\begin{frame}{Challenge: Preserving Numerical Guarantees}
+  \begin{itemize}
+    \item Does the target operation have the intended numerical semantics?
+    \item Are element types and precision preserved during translation?
+    \item Could downstream transformations change rounding behavior?
+    \item Under what assumptions do the original TensorLib error bounds still apply?
+  \end{itemize}
+  \vspace{0.8em}
+  Generating executable code and proving that its numerical behavior satisfies the
+  original guarantees are separate milestones.
+  % No claim that the current transpiler is formally verified.
+\end{frame}
+
+\begin{frame}{Remaining Work and Future Direction}
+  \begin{itemize}
+    \item Expand the supported subset of Lean and TensorLib operations.
+    \item Generalize metadata extraction and propagation.
+    \item Support tensor construction and runtime loading.
+    \item Validate translation against reference results and establish the conditions
+          for preserving numerical guarantees.
+    \item Benchmark against the existing C-based CPU execution.
+  \end{itemize}
+  \vspace{0.8em}
+  \textbf{Long-term goal:} High-performance tensor execution with mathematically
+  justified numerical error bounds.
+\end{frame}

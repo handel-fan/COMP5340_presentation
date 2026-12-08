@@ -1,0 +1,49 @@
+\section{Compiler frontend}
+
+\begin{frame}{Where the Compiler Intervenes}
+  \centering
+  \begin{tabular}{c}
+    Lean source \\[0.25em]
+    $\downarrow$ \\[0.25em]
+    Elaboration and type checking \\[0.25em]
+    $\downarrow$ \\[0.25em]
+    \fbox{Early LCNF: custom compiler pass} \\[0.25em]
+    $\downarrow$ \\[0.25em]
+    Further Lean compilation
+  \end{tabular}
+  \vspace{0.8em}
+
+  \raggedright
+  LCNF (lambda-calculus normal form) is an intermediate representation in Lean's compiler.
+  The pass examines elaborated functions and their operations.
+\end{frame}
+
+\begin{frame}[fragile]{Challenges of Traversing Lean's IR}
+  Lean is a functional language. Its internal representations differ substantially
+  from those used in a conventional imperative-language compiler.
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \textbf{Illustrative source}
+\begin{lstlisting}[language=Lean]
+let c := matmul a b
+c
+\end{lstlisting}
+      \textbf{Simplified IR sketch}
+\begin{lstlisting}
+let c = call matmul a b
+return c
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{itemize}
+        \item Register a pass and traverse declaration bodies.
+        \item Recognize function applications and their operands.
+        \item Recover shapes and element types before information is lost.
+        \item Distinguish static information from runtime tensor data.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  % TODO: Replace the illustrative sketch with an authentic Lean source and LCNF trace.
+  % Mention tensorTag and typed-wrapper experiments verbally only if useful.
+  % No separate def-use slide; show variable lookup only if verified in source.
+\end{frame}

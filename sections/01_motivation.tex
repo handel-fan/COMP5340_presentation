@@ -1,0 +1,109 @@
+\section{Motivation and overview}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Motivation: Numerical Reliability in AI}
+  \begin{itemize}
+    \item AI hallucinations motivate questions about the reliability of AI systems.
+    \item These systems perform large sequences of numerical computations.
+    \item Rounding errors can accumulate across those computations.
+    \item Can we establish mathematical guarantees about numerical error?
+  \end{itemize}
+  \vspace{0.6em}
+  \textbf{Scope:} Numerical verification addresses one aspect of reliability;
+  hallucinations can arise for reasons unrelated to numerical error.
+  % Speaker note: Do not claim that rounding causes hallucinations generally.
+\end{frame}
+
+\begin{frame}[fragile]{Why Lean?}
+  \centering
+  \(\forall n\in\mathbb{N},\quad n+0=n\)
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Lean: a theorem and proof}
+\begin{lstlisting}[language=Lean]
+theorem add_zero (n : Nat) :
+    n + 0 = n := by
+  rfl
+\end{lstlisting}
+      Lean checks the proof for every natural number. Here both sides reduce to the same expression.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{C: a Boolean computation}
+\begin{lstlisting}[language=C]
+#include <stdbool.h>
+bool add_zero(unsigned n) {
+  return n + 0u == n;
+}
+\end{lstlisting}
+      Evaluates a predicate over a bounded integer type.
+    \end{column}
+  \end{columns}
+  \vspace{0.6em}
+  \textbf{Why C cannot do this natively:} Its type system cannot express arbitrary
+  mathematical propositions as types inhabited by machine-checked proofs.
+  Comparable formal verification requires additional tooling.
+  % A compiler may optimize the C predicate to true; that is not a theorem facility.
+  % Reference: https://lean-lang.org/theorem_proving_in_lean4/Inductive-Types/
+\end{frame}
+
+\begin{frame}{What is TensorLib?}
+  A verified tensor library written in Lean.
+  \begin{itemize}
+    \item Express and execute tensor computations.
+    \item Reason about floating-point rounding and numerical error accrual.
+    \item Establish mathematical error bounds, including mixed-precision computation.
+  \end{itemize}
+  \vspace{0.8em}
+  \textbf{Goal of this project:} Enable efficient execution of these computations
+  while working toward preserving their numerical guarantees.
+  \vfill
+  {\scriptsize Source: \url{https://github.com/leanprover/TensorLib}}
+  % Keep the verification mathematics brief. It is the motivation, not the compiler topic.
+\end{frame}
+
+\begin{frame}{Overall Compilation Pipeline}
+  \centering
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabular}{c}
+    Lean / TensorLib source \\[0.1em]
+    $\downarrow$ \\
+    Lean compiler IR \\
+    $\downarrow$ \\
+    \fbox{\textbf{Custom transpiler}} \\
+    $\downarrow$ \\
+    Python / PyTorch \\
+    $\downarrow$ \\
+    Specialized IR and compiler infrastructure \\
+    $\downarrow$ \\
+    Coprocessor execution
+  \end{tabular}
+  \vfill
+  {\small Intended architecture; individual proof-of-concept paths are discussed later.}
+\end{frame}
+
+\begin{frame}{Why Offload Computation?}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \centering\textbf{Existing approach}\par\medskip
+      Lean / TensorLib\\[0.3em] $\downarrow$\\[0.3em]
+      C\\[0.3em] $\downarrow$\\[0.3em] CPU
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \centering\textbf{Proposed approach}\par\medskip
+      Lean / TensorLib\\[0.3em] $\downarrow$\\[0.3em]
+      Specialized compiler\\[0.3em] $\downarrow$\\[0.3em]
+      Coprocessor (e.g. GPU)
+    \end{column}
+  \end{columns}
+  \vspace{1em}
+  \textbf{Example:} Elementwise multiplication of two million-element vectors
+  contains one million independent multiplications. A coprocessor can execute many concurrently.
+  \medskip
+
+  Specialized hardware can outperform sequential CPU code on suitable workloads.
+  Actual speedup depends on the workload and must be measured.
+  % Treat GPU internals as a black box. Optimized C can also use parallel hardware.
+\end{frame}
