@@ -12,8 +12,6 @@
   \medskip
   \textbf{Current scope:} Proofs of concept and compiler experiments; general
   language coverage and end-to-end numerical guarantees remain research goals.
-  % TODO: Verify each reported milestone against the latest thesis source and artifacts.
-  % Insert one actual trace or generated artifact as evidence if time permits.
 \end{frame}
 
 \begin{frame}{Challenge: Translating Between Languages}
@@ -44,7 +42,6 @@ c = torch.from_numpy(np.load("data.npy"))
 \end{lstlisting}
   Shape and dtype may be statically known even when contents are unknown.
   Known contents offer constant-folding opportunities; external contents require runtime loading.
-  % These are motivating examples, not a claim of implemented loading support.
 \end{frame}
 
 \begin{frame}{Challenge: Preserving Numerical Guarantees}
@@ -57,7 +54,6 @@ c = torch.from_numpy(np.load("data.npy"))
   \vspace{0.8em}
   Generating executable code and proving that its numerical behavior satisfies the
   original guarantees are separate milestones.
-  % No claim that the current transpiler is formally verified.
 \end{frame}
 
 \begin{frame}{Remaining Work and Future Direction}

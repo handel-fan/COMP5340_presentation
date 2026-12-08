@@ -65,7 +65,6 @@ d = torch.add(c, b)
   \medskip
 
   {\scriptsize Illustrative tensor-operation names; verify against the implementation.}
-  % TODO: Substitute one actual generated Python artifact, if available.
 \end{frame}
 
 \begin{frame}[fragile]{A Special Intermediate Representation}
@@ -81,7 +80,4 @@ func.func @matmul(%x: tensor<2x2xf32>,
 \end{lstlisting}
   The representation specifies the computation, shape, and element type.
   Existing downstream infrastructure can lower it toward executable code.
-  % Earlier direct-emission POC, reconstructed from the previously discussed example.
-  % TODO: Compare with artifacts/matmul.mlir before presenting.
-  % No detailed MLIR dialect, GPU architecture, PTX, or lowering lecture.
 \end{frame}

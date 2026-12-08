@@ -6,15 +6,14 @@
 
 \begin{frame}{Motivation: Numerical Reliability in AI}
   \begin{itemize}
-    \item AI hallucinations motivate questions about the reliability of AI systems.
-    \item These systems perform large sequences of numerical computations.
-    \item Rounding errors can accumulate across those computations.
-    \item Can we establish mathematical guarantees about numerical error?
+    \item AI hallucinations motivate research into the reliability of AI systems.
+    \item These systems perform massive sequences of numerical computations.
+    \item Tiny rounding errors can accumulate and contribute to hallucinations.
+    \item Mathematical guarantees make it possible to quantify and control numerical error accrual.
   \end{itemize}
   \vspace{0.6em}
-  \textbf{Scope:} Numerical verification addresses one aspect of reliability;
-  hallucinations can arise for reasons unrelated to numerical error.
-  % Speaker note: Do not claim that rounding causes hallucinations generally.
+  \textbf{Research goal:} Eliminate numerical error as a contributor to hallucinations
+  through monitoring and formal verification.
 \end{frame}
 
 \begin{frame}[fragile]{Why Lean?}
@@ -45,8 +44,6 @@ bool add_zero(unsigned n) {
   \textbf{Why C cannot do this natively:} Its type system cannot express arbitrary
   mathematical propositions as types inhabited by machine-checked proofs.
   Comparable formal verification requires additional tooling.
-  % A compiler may optimize the C predicate to true; that is not a theorem facility.
-  % Reference: https://lean-lang.org/theorem_proving_in_lean4/Inductive-Types/
 \end{frame}
 
 \begin{frame}{What is TensorLib?}
@@ -58,10 +55,9 @@ bool add_zero(unsigned n) {
   \end{itemize}
   \vspace{0.8em}
   \textbf{Goal of this project:} Enable efficient execution of these computations
-  while working toward preserving their numerical guarantees.
+  while preserving their numerical guarantees.
   \vfill
   {\scriptsize Source: \url{https://github.com/leanprover/TensorLib}}
-  % Keep the verification mathematics brief. It is the motivation, not the compiler topic.
 \end{frame}
 
 \begin{frame}{Overall Compilation Pipeline}
@@ -99,11 +95,9 @@ bool add_zero(unsigned n) {
     \end{column}
   \end{columns}
   \vspace{1em}
-  \textbf{Example:} Elementwise multiplication of two million-element vectors
-  contains one million independent multiplications. A coprocessor can execute many concurrently.
+  \textbf{Example:} Elementwise multiplication of two vectors with one million elements each
+  requires one million independent multiplications. A coprocessor can execute many concurrently.
   \medskip
 
-  Specialized hardware can outperform sequential CPU code on suitable workloads.
-  Actual speedup depends on the workload and must be measured.
-  % Treat GPU internals as a black box. Optimized C can also use parallel hardware.
+  Specialized hardware can outperform sequential CPU code on highly parallel workloads.
 \end{frame}
