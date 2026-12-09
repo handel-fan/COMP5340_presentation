@@ -1,0 +1,95 @@
+\section{LLVM, MLIR and StableHLO}
+
+\begin{frame}[fragile]{How PyTorch Gets Executed on GPU}
+	\begin{columns}[T,onlytextwidth]
+		\begin{column}{0.49\textwidth}
+			\textbf{Python / PyTorch}
+			\begin{lstlisting}[language=Python]
+c = torch.matmul(a, b)
+\end{lstlisting}
+			Existing LLVM compilation tools compile PyTorch to StableHLO, which is an MLIR
+			dialect of LLVM (discussed in the next slide.). StableHLO is then compiled to
+			GPU parallelized machine code.
+		\end{column}
+		\begin{column}{0.47\textwidth}
+			\centering
+			\begin{tabular}{c}
+				Lean / TensorLib         \\[0.15em]
+				$\downarrow$             \\
+				\fbox{Custom transpiler} \\
+				$\downarrow$             \\
+				Python / PyTorch         \\
+				$\downarrow$             \\
+				PyTorch/XLA              \\
+				$\downarrow$             \\
+				StableHLO                \\
+				$\downarrow$             \\
+				XLA compiler             \\
+				$\downarrow$             \\
+				GPU
+			\end{tabular}
+		\end{column}
+	\end{columns}
+	\medskip
+\end{frame}
+\begin{frame}{LLVM: An Alternative to GCC}
+	\begin{itemize}
+		\item GCC is a familiar compiler collection for languages such as C and C++.
+		\item LLVM is another compiler infrastructure. Clang uses LLVM to compile C and C++.
+		\item LLVM provides modular compiler architecture.
+		\item LLVM is the leading compiler infrastructure for heterogeneous compute. (using
+		      multiple GPUs and CPUs to execute code)
+		\item LLVM is supported by most large tech organizations. It is one of the most
+		      significant and contributed to open source projects worldwide.
+	\end{itemize}
+	\vspace{0.8em}
+	\begin{columns}[T,onlytextwidth]
+		\begin{column}{0.48\textwidth}
+			\centering\textbf{GCC}\par\medskip
+			C source\\[0.3em] $\downarrow$\\[0.3em]
+			GCC\\[0.3em] $\downarrow$\\[0.3em]
+			Machine code
+		\end{column}
+		\begin{column}{0.48\textwidth}
+			\centering\textbf{LLVM}\par\medskip
+			C source\\[0.3em] $\downarrow$\\[0.3em]
+			Clang / LLVM\\[0.3em] $\downarrow$\\[0.3em]
+			Machine code
+		\end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}{MLIR: Multiple Levels of Representation}
+	MLIR (Multi-Level Intermediate Representation) is part of the LLVM project.
+	\begin{itemize}
+		\item Different kinds of computations need different kinds of IR.
+		\item MLIR allows developers to define specialized IRs called dialects.
+		\item A tensor operation can be represented as a single operation before being
+		      lowered into smaller operations.
+	\end{itemize}
+	\vspace{0.6em}
+	\centering
+	Matrix multiplication $\longrightarrow$ Loops $\longrightarrow$ Machine instructions
+	\par\medskip
+	\raggedright
+	Keeping the tensor operation visible makes tensor-specific optimization easier.
+\end{frame}
+
+\begin{frame}[fragile]{StableHLO: An IR for Tensor Computations}
+	StableHLO (High-Level Operations) is an MLIR dialect developed by OpenXLA.
+	It provides a common set of tensor operations for ML compilers.
+	\begin{lstlisting}
+func.func @matmul(%x: tensor<2x2xf32>,
+                  %y: tensor<2x2xf32>) -> tensor<2x2xf32> {
+  %z = stablehlo.dot %x, %y
+    : (tensor<2x2xf32>, tensor<2x2xf32>) -> tensor<2x2xf32>
+  return %z : tensor<2x2xf32>
+}
+\end{lstlisting}
+	\begin{itemize}
+		\item \texttt{stablehlo.dot}: matrix multiplication.
+		\item \texttt{2x2xf32}: a $2\times2$ tensor of 32-bit floating-point numbers.
+		\item The compiler can see the operation, shape, and element type directly.
+	\end{itemize}
+\end{frame}
+

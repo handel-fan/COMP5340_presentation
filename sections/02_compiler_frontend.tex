@@ -24,8 +24,8 @@
       ((matmul e) f))
 \end{lstlisting}
 
-	Currying and heavily nested function applications make even
-	simple computations difficult to read and traverse.
+	Currying and heavily nested function applications make even simple computations
+	difficult to read and traverse.
 
 	\vspace{0.8em}
 	\textbf{LCNF representation (simplified):}
@@ -38,8 +38,7 @@ let x5 := add x3 x4
 return x5
 \end{lstlisting}
 
-	The function calls and their arguments are now much easier
-	to identify.
+	The function calls and their arguments are now much easier to identify.
 \end{frame}
 
 \begin{frame}{Challenges of Traversing Lean's IR}
@@ -47,8 +46,8 @@ return x5
 		\item A program is a series of declarations, as covered in this course.
 		\item Register a compiler pass and begin by traversing the list of declarations.
 		\item Recognize function applications and their operands.
-		\item Recover shapes and element types before information is lost
-		      (more difficult than it sounds).
+		\item Recover shapes and element types before information is lost (more difficult
+		      than it sounds).
 		\item Distinguish between different kinds of tensors:
 		      \begin{itemize}
 			      \item \texttt{tensor.zeros}: a tensor filled with zeros.
@@ -58,9 +57,6 @@ return x5
 	\end{itemize}
 
 	\vspace{0.5em}
-	Zero and one are identity elements for addition and multiplication,
-	respectively ($x+0=x$, $x\times1=x$).
-
-	Recognizing these tensors through static analysis can allow the compiler
-	to eliminate entire computations at compile time.
+	Representing zero and one filled tensors through static analysis can allow the compiler to
+	eliminate entire computations at compile time.
 \end{frame}

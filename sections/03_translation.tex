@@ -63,17 +63,17 @@ d = torch.add(c, b)
 
 \end{frame}
 
-\begin{frame}[fragile]{A Special Intermediate Representation}
-	StableHLO, expressed using MLIR, represents tensor operations in a form that
-	specialized compilers can process.
-	\begin{lstlisting}
-func.func @matmul(%x: tensor<2x2xf32>,
-                  %y: tensor<2x2xf32>) -> tensor<2x2xf32> {
-  %z = stablehlo.dot %x, %y
-    : (tensor<2x2xf32>, tensor<2x2xf32>) -> tensor<2x2xf32>
-  return %z : tensor<2x2xf32>
-}
+\begin{frame}[fragile]{Challenge: Compile Time Versus Runtime Tensors}
+	\textbf{Explicitly specified contents}
+	\begin{lstlisting}[language=Python]
+a = torch.tensor([[1, 2], [3, 4]])
 \end{lstlisting}
-	The representation specifies the computation, shape, and element type. Existing
-	downstream infrastructure can lower it toward executable code.
+	\textbf{Programmatically constructed contents}
+	\begin{lstlisting}[language=Python]
+b = torch.ones((100, 100))
+\end{lstlisting}
+	\textbf{Externally loaded contents}
+	\begin{lstlisting}[language=Python]
+c = torch.from_numpy(np.load("data.npy"))
+\end{lstlisting}
 \end{frame}
