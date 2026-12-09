@@ -1,103 +1,103 @@
 \section{Motivation and overview}
 
 \begin{frame}[plain]
-  \titlepage
+	\titlepage
 \end{frame}
 
 \begin{frame}{Motivation: Numerical Reliability in AI}
-  \begin{itemize}
-    \item AI hallucinations motivate research into the reliability of AI systems.
-    \item These systems perform massive sequences of numerical computations.
-    \item Tiny rounding errors can accumulate and contribute to hallucinations.
-    \item Mathematical guarantees make it possible to quantify and control numerical error accrual.
-  \end{itemize}
-  \vspace{0.6em}
-  \textbf{Research goal:} Eliminate numerical error as a contributor to hallucinations
-  through monitoring and formal verification.
+	\begin{itemize}
+		\item AI hallucinations motivate research into the reliability of AI systems.
+		\item These systems perform massive sequences of numerical computations.
+		\item Tiny rounding errors can accumulate and contribute to hallucinations.
+		\item Mathematical guarantees make it possible to quantify and control numerical
+		      error accrual.
+	\end{itemize}
+	\vspace{0.6em}
+	\textbf{Research goal:} Eliminate numerical error contributing to hallucinations
+	through formal verification.
 \end{frame}
 
 \begin{frame}[fragile]{Why Lean?}
-  \centering
-  \(\forall n\in\mathbb{N},\quad n+0=n\)
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \textbf{Lean: a theorem and proof}
-\begin{lstlisting}[language=Lean]
+	\centering
+	\(\forall n\in\mathbb{N},\quad n+0=n\)
+	\begin{columns}[T,onlytextwidth]
+		\begin{column}{0.48\textwidth}
+			\textbf{Lean: a theorem and proof}
+			\begin{lstlisting}[language=Lean]
 theorem add_zero (n : Nat) :
     n + 0 = n := by
   rfl
 \end{lstlisting}
-      Lean checks the proof for every natural number. Here both sides reduce to the same expression.
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \textbf{C: a Boolean computation}
-\begin{lstlisting}[language=C]
+			Lean checks the proof for every natural number. Here both sides reduce to the
+			same expression. The proof assistant doesn't complain.
+		\end{column}
+		\begin{column}{0.48\textwidth}
+			\textbf{C: a Boolean computation}
+			\begin{lstlisting}[language=C]
 #include <stdbool.h>
 bool add_zero(unsigned n) {
   return n + 0u == n;
 }
 \end{lstlisting}
-      Evaluates a predicate over a bounded integer type.
-    \end{column}
-  \end{columns}
-  \vspace{0.6em}
-  \textbf{Why C cannot do this natively:} Its type system cannot express arbitrary
-  mathematical propositions as types inhabited by machine-checked proofs.
-  Comparable formal verification requires additional tooling.
+			Attempts to prove reflexively. Fails because it cannot capture natural numbers.
+		\end{column}
+	\end{columns}
+	\vspace{0.6em}
+	\textbf{Why C cannot do this natively:} Integer type upper bound
 \end{frame}
 
 \begin{frame}{What is TensorLib?}
-  A verified tensor library written in Lean.
-  \begin{itemize}
-    \item Express and execute tensor computations.
-    \item Reason about floating-point rounding and numerical error accrual.
-    \item Establish mathematical error bounds, including mixed-precision computation.
-  \end{itemize}
-  \vspace{0.8em}
-  \textbf{Goal of this project:} Enable efficient execution of these computations
-  while preserving their numerical guarantees.
-  \vfill
-  {\scriptsize Source: \url{https://github.com/leanprover/TensorLib}}
+	A verified tensor library written in Lean.
+	\begin{itemize}
+		\item Express and execute tensor computations.
+		\item Reason about floating-point rounding and numerical error accrual.
+		\item Establish mathematical error bounds, including mixed-precision computation.
+	\end{itemize}
+	\vspace{0.8em}
+	\textbf{Goal of this project:} Enable efficient execution of these computations
+	while preserving their numerical guarantees.
+	\vfill
+	{\scriptsize Source: \url{https://github.com/leanprover/TensorLib}}
 \end{frame}
 
 \begin{frame}{Overall Compilation Pipeline}
-  \centering
-  \renewcommand{\arraystretch}{1.18}
-  \begin{tabular}{c}
-    Lean / TensorLib source \\[0.1em]
-    $\downarrow$ \\
-    Lean compiler IR \\
-    $\downarrow$ \\
-    \fbox{\textbf{Custom transpiler}} \\
-    $\downarrow$ \\
-    Python / PyTorch \\
-    $\downarrow$ \\
-    Specialized IR and compiler infrastructure \\
-    $\downarrow$ \\
-    Coprocessor execution
-  \end{tabular}
-  \vfill
-  {\small Intended architecture; individual proof-of-concept paths are discussed later.}
+	\centering
+	\renewcommand{\arraystretch}{1.18}
+	\begin{tabular}{c}
+		Lean / TensorLib source                    \\[0.1em]
+		$\downarrow$                               \\
+		Lean compiler IR                           \\
+		$\downarrow$                               \\
+		\fbox{\textbf{Custom transpiler}}          \\
+		$\downarrow$                               \\
+		Python / PyTorch                           \\
+		$\downarrow$                               \\
+		Specialized IR and compiler infrastructure \\
+		$\downarrow$                               \\
+		GPU execution
+	\end{tabular}
+	\vfill
 \end{frame}
 
 \begin{frame}{Why Offload Computation?}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.47\textwidth}
-      \centering\textbf{Existing approach}\par\medskip
-      Lean / TensorLib\\[0.3em] $\downarrow$\\[0.3em]
-      C\\[0.3em] $\downarrow$\\[0.3em] CPU
-    \end{column}
-    \begin{column}{0.47\textwidth}
-      \centering\textbf{Proposed approach}\par\medskip
-      Lean / TensorLib\\[0.3em] $\downarrow$\\[0.3em]
-      Specialized compiler\\[0.3em] $\downarrow$\\[0.3em]
-      Coprocessor (e.g. GPU)
-    \end{column}
-  \end{columns}
-  \vspace{1em}
-  \textbf{Example:} Elementwise multiplication of two vectors with one million elements each
-  requires one million independent multiplications. A coprocessor can execute many concurrently.
-  \medskip
+	\begin{columns}[T,onlytextwidth]
+		\begin{column}{0.47\textwidth}
+			\centering\textbf{Existing approach}\par\medskip
+			Lean / TensorLib\\[0.3em] $\downarrow$\\[0.3em]
+			C\\[0.3em] $\downarrow$\\[0.3em] CPU
+		\end{column}
+		\begin{column}{0.47\textwidth}
+			\centering\textbf{Proposed approach}\par\medskip
+			Lean / TensorLib\\[0.3em] $\downarrow$\\[0.3em]
+			Specialized compiler\\[0.3em] $\downarrow$\\[0.3em]
+			Coprocessor (e.g. GPU)
+		\end{column}
+	\end{columns}
+	\vspace{1em}
+	\textbf{Example:} Elementwise multiplication of two vectors with one million elements each
+	requires one million independent multiplications. A coprocessor can execute many concurrently.
+	\medskip
 
-  Specialized hardware can outperform sequential CPU code on highly parallel workloads.
+	Specialized hardware can outperform sequential CPU code on highly parallel
+	workloads.
 \end{frame}
