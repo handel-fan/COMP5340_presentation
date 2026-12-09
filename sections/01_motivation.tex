@@ -49,15 +49,35 @@ bool add_zero(unsigned n) {
 \begin{frame}{What is TensorLib?}
 	A verified tensor library written in Lean.
 	\begin{itemize}
-		\item Express and execute tensor computations.
-		\item Reason about floating-point rounding and numerical error accrual.
-		\item Establish mathematical error bounds, including mixed-precision computation.
+		\item Perform tensor computations such as matrix multiplication.
+		\item Use bit-level math to reason about floating-point numbers and rounding errors.
+		\item Use Lean's proof system to establish how much error can accumulate across
+		      computations.
 	\end{itemize}
+\end{frame}
+
+\begin{frame}{How Does TensorLib Reason About Error?}
+	Consider rounding a binary number to a lower precision:
+	\[
+		1.1001_2 \longrightarrow 1.10_2
+	\]
+	Some information is lost because fewer bits are available.
+
+	The resulting error is:
+	\[
+		1.1001_2 - 1.10_2 = 0.0001_2
+	\]
+
+	\begin{itemize}
+		\item Use bit math to determine how much information can be lost.
+		\item Express the maximum possible error as a mathematical bound.
+		\item Combine these bounds across multiple operations.
+	\end{itemize}
+
 	\vspace{0.8em}
 	\textbf{Goal of this project:} Enable efficient execution of these computations
-	while preserving their numerical guarantees.
-	\vfill
-	{\scriptsize Source: \url{https://github.com/leanprover/TensorLib}}
+	while preserving their numerical guarantees. Lean is not designed for efficient
+	execution of large-scale tensor computations.
 \end{frame}
 
 \begin{frame}{Overall Compilation Pipeline}
@@ -90,14 +110,14 @@ bool add_zero(unsigned n) {
 			\centering\textbf{Proposed approach}\par\medskip
 			Lean / TensorLib\\[0.3em] $\downarrow$\\[0.3em]
 			Specialized compiler\\[0.3em] $\downarrow$\\[0.3em]
-			Coprocessor (e.g. GPU)
+			GPU
 		\end{column}
 	\end{columns}
 	\vspace{1em}
-	\textbf{Example:} Elementwise multiplication of two vectors with one million elements each
-	requires one million independent multiplications. A coprocessor can execute many concurrently.
+	\textbf{Example:} Multiplying two million-element vectors
+	elementwise requires one million multiplications.
 	\medskip
 
-	Specialized hardware can outperform sequential CPU code on highly parallel
-	workloads.
+	A GPU can perform many of these at once, making large tensor
+	computations much faster.
 \end{frame}
