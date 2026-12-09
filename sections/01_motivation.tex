@@ -51,28 +51,6 @@ bool add_zero(unsigned n) {
 	\textbf{Why C cannot do this natively:} Integer type upper bound
 \end{frame}
 
-\begin{frame}[fragile,shrink=5]{How Lean Handles Proofs}
-	\begin{itemize}
-		\item Proofs are first-class objects in Lean.
-		\item Lean has a small kernel that checks whether a proof is mathematically valid.
-	\end{itemize}
-
-	\textbf{Creating a proof:}
-	\begin{lstlisting}[language=Lean]
-theorem add_zero (n : Nat) : n + 0 = n := by
-  rfl
-\end{lstlisting}
-
-	\textbf{Using that proof as a value:}
-	\begin{lstlisting}[language=Lean]
-def proof : 5 + 0 = 5 := add_zero 5
-\end{lstlisting}
-
-	Just as an integer can have a type, a proof has a proposition as its type. This
-	makes mathematical proofs easy to express, combine, and verify within the
-	language itself.
-\end{frame}
-
 \begin{frame}{What is TensorLib?}
 	\small
 	A verified tensor library written in Lean.
