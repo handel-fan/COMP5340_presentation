@@ -17,29 +17,6 @@
 	LCNF makes functional programs much easier to read and analyze.
 \end{frame}
 
-\begin{frame}[fragile]{Why LCNF?}
-	\textbf{Earlier representation (simplified):}
-	\begin{lstlisting}[language=Lean]
-((add ((matmul ((add a) b)) ((mul c) d)))
-      ((matmul e) f))
-\end{lstlisting}
-
-	Currying and heavily nested function applications make even simple computations
-	difficult to read and traverse.
-
-	\vspace{0.8em}
-	\textbf{LCNF representation (simplified):}
-	\begin{lstlisting}[language=Lean]
-let x1 := add a b
-let x2 := mul c d
-let x3 := matmul x1 x2
-let x4 := matmul e f
-let x5 := add x3 x4
-return x5
-\end{lstlisting}
-
-	The function calls and their arguments are now much easier to identify.
-\end{frame}
 
 \begin{frame}{Challenges of Traversing Lean's IR}
 	\begin{itemize}

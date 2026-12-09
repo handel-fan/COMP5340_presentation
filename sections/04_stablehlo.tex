@@ -65,7 +65,7 @@ c = torch.matmul(a, b)
 		      an Intermediate Representation (IR).
 		\item Instead of immediately translating this IR into machine instructions, the
 		      compiler can progressively lower it through multiple levels of IR.
-		\item MLIR (Multi-Level Intermediate Representation), part of the LLVM project,
+		\item MLIR (Multi Level Intermediate Representation), part of the LLVM project,
 		      provides a framework for defining and transforming these different levels of
 		      IR.
 	\end{itemize}
@@ -75,14 +75,14 @@ c = torch.matmul(a, b)
 	\centering
 	\renewcommand{\arraystretch}{1.3}
 	\begin{tabular}{c}
-		\fbox{\textbf{Python Source Code}}                \\
-		$\downarrow$                                      \\
-		\fbox{High-Level IR (Tensor Operations)}          \\
-		$\downarrow$                                      \\
-		\fbox{Mid-Level IR (Loops and Memory Operations)} \\
-		$\downarrow$                                      \\
-		\fbox{Low-Level IR (Scalar Operations)}           \\
-		$\downarrow$                                      \\
+		\fbox{\textbf{Python Source Code}}                                       \\
+		$\downarrow$                                                             \\
+		\fbox{High Level IR (Tensor Operations)}                                 \\
+		$\downarrow$                                                             \\
+		\fbox{Mid Level IR (Loops and Memory Operations)}                        \\
+		$\downarrow$                                                             \\
+		\fbox{Low Level IR (Assembly Like Memory Access and Single Element Ops)} \\
+		$\downarrow$                                                             \\
 		\fbox{Machine Instructions}
 	\end{tabular}
 \end{frame}
@@ -97,7 +97,7 @@ c = torch.matmul(a, b)
 	\begin{columns}[T,onlytextwidth]
 		\begin{column}{0.47\textwidth}
 			\centering
-			\textbf{Low-Level IR}
+			\textbf{Low Level IR}
 
 			\medskip
 			\fbox{\texttt{mul, add, mov, ...}}
@@ -121,7 +121,7 @@ c = torch.matmul(a, b)
 
 		\begin{column}{0.47\textwidth}
 			\centering
-			\textbf{High-Level IR}
+			\textbf{High Level IR}
 
 			\medskip
 			\fbox{$A \times \mathbf{0}$}
@@ -142,7 +142,7 @@ c = torch.matmul(a, b)
 \end{frame}
 
 \begin{frame}[fragile]{StableHLO: An IR for Tensor Computations}
-	StableHLO (High-Level Operations) is an MLIR dialect
+	StableHLO (High Level Operations) is an MLIR dialect
 	which provides a common set of tensor operations for ML compilers.
 	\begin{lstlisting}
 func.func @matmul(%x: tensor<2x2xf32>,

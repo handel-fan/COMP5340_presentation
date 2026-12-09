@@ -28,7 +28,7 @@
 
 	\begin{columns}[T,onlytextwidth]
 		\begin{column}{0.48\textwidth}
-			\textbf{Lean: a theorem and proof}
+			\textbf{Lean}
 			\begin{lstlisting}[language=Lean]
 theorem add_zero (n : Nat) :
     n + 0 = n := by
@@ -38,7 +38,7 @@ theorem add_zero (n : Nat) :
 			same expression. The proof assistant doesn't complain.
 		\end{column}
 		\begin{column}{0.48\textwidth}
-			\textbf{C: a Boolean computation}
+			\textbf{C}
 			\begin{lstlisting}[language=C]
 bool add_zero(unsigned n) {
   return n + 0 == n;
@@ -49,6 +49,11 @@ bool add_zero(unsigned n) {
 	\end{columns}
 	\vspace{0.6em}
 	\textbf{Why C cannot do this natively:} Integer type upper bound
+	\par\medskip
+	\textbf{Trust me for now:} Proofs are first class objects in Lean, and Lean's
+	kernel checks their logical validity. This makes it much easier to express
+	and prove mathematical properties about programs than in conventional
+	programming languages.
 \end{frame}
 
 \begin{frame}{What is TensorLib?}
@@ -56,7 +61,7 @@ bool add_zero(unsigned n) {
 	A verified tensor library written in Lean.
 	\begin{itemize}
 		\item Perform tensor computations such as matrix multiplication.
-		\item Floating-point numbers are represented using a fixed number of bits. For
+		\item Floating point numbers are represented using a fixed number of bits. For
 		      example, converting a 32-bit float to a 16-bit float can cause some of its
 		      original value to be lost.
 		\item TensorLib examines which bits are lost during this conversion and calculates
@@ -66,7 +71,7 @@ bool add_zero(unsigned n) {
 	\end{itemize}
 \end{frame}
 
-\begin{frame}{How Does TensorLib Reason About Error?- Part 1}
+\begin{frame}{How Does TensorLib Reason About Error? - Part 1}
 	Consider rounding a binary number to a lower precision:
 	\[
 		1.1001_2 \longrightarrow 1.10_2
@@ -98,9 +103,9 @@ bool add_zero(unsigned n) {
 
 	\bigskip
 
-	Lean is not designed for efficient execution of large-scale tensor
+	Lean is not designed for efficient execution of large scale tensor
 	computations. So we will leverage other compiler tools while "walking" our lean
-	code to generate faster, GPU-based parallelized machine code.
+	code to generate faster, GPU parallelized machine code.
 \end{frame}
 \begin{frame}{Overall Compilation Pipeline}
 	\centering
@@ -136,8 +141,7 @@ bool add_zero(unsigned n) {
 		\end{column}
 	\end{columns}
 	\vspace{1em}
-	\textbf{Example:} Multiplying two million-element vectors
-	elementwise requires one million multiplications.
+	\textbf{Example:} Matrix multiplying million by million tensors requires millions of additions and multiplications. This is not efficient on a regular CPU meant to execute control flow, and basic ALU ops.
 	\medskip
 
 	A GPU can perform many of these at once, making large tensor computations much
