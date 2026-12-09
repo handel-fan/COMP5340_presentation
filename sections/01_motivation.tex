@@ -61,14 +61,12 @@ bool add_zero(unsigned n) {
 		      original value to be lost.
 		\item TensorLib examines which bits are lost during this conversion and calculates
 		      the largest possible rounding error.
-		\item These error bounds can be expressed mathematically in terms of the number of
-		      bits used and the value of the original number.
 		\item Using Lean, these bounds can be combined to reason about the error introduced
-		      by successive additions, multiplications, and other tensor operations.
+		      by combining additions, multiplications, and other tensor operations.
 	\end{itemize}
 \end{frame}
 
-\begin{frame}{How Does TensorLib Reason About Error?}
+\begin{frame}{How Does TensorLib Reason About Error?- Part 1}
 	Consider rounding a binary number to a lower precision:
 	\[
 		1.1001_2 \longrightarrow 1.10_2
@@ -80,14 +78,9 @@ bool add_zero(unsigned n) {
 		1.1001_2 - 1.10_2 = 0.0001_2
 	\]
 
-	\begin{itemize}
-		\item Use bit math to determine how much information can be lost.
-		\item Express the maximum possible error as a mathematical bound.
-		\item Combine these bounds across multiple operations.
-	\end{itemize}
 \end{frame}
 
-\begin{frame}{How Does TensorLib Reason About Error?}
+\begin{frame}{How Does TensorLib Reason About Error? - Part 2}
 	\textbf{Example:} Consider the computation $a \times b + c$.
 	Suppose each operation introduces at most $\epsilon$ rounding error.
 
@@ -98,12 +91,17 @@ bool add_zero(unsigned n) {
 		y = x + c \qquad (\text{total error} \leq 2\epsilon)
 	\]
 	\vspace{0.8em}
-	\textbf{Goal of this project:} Enable GPU execution of these computations
-	while leveraging their numerical guarantees to make smaller, more accurate models.
-	Lean is not designed for efficient
-	execution of large-scale tensor computations.
 \end{frame}
+\begin{frame}{Goal of this Project}
+	\textbf{Goal of this thesis} Enable GPU execution of these computations
+	while leveraging their numerical guarantees to make smaller, more accurate models.
 
+	\bigskip
+
+	Lean is not designed for efficient execution of large-scale tensor
+	computations. So we will leverage other compiler tools while "walking" our lean
+	code to generate faster, GPU-based parallelized machine code.
+\end{frame}
 \begin{frame}{Overall Compilation Pipeline}
 	\centering
 	\renewcommand{\arraystretch}{1.18}
@@ -143,5 +141,7 @@ bool add_zero(unsigned n) {
 	\medskip
 
 	A GPU can perform many of these at once, making large tensor computations much
-	faster.
+	faster. \textbf{Many} GPUs (on the order of hundreds of thousands) can speed
+	this up even more. This task requires scheduling, parallelization, etc, all
+	which have been in development at break neck speed by the LLVM foundation.
 \end{frame}
