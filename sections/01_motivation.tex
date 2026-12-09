@@ -6,11 +6,10 @@
 
 \begin{frame}{Motivation: Numerical Reliability in AI}
 	\begin{itemize}
-		\item AI systems are large linear algebra computations with massive floating point
-		      numbers.
+		\item AI systems are large linear algebra computations with massive amounts of
+		      floating point numbers.
 		\item These systems perform massive sequences of numerical computations.
-		\item Tiny rounding errors can accumulate and contribute to innacuracy and
-		      hallucinations.
+		\item Tiny rounding errors can accumulate and contribute to innaccuracy.
 		\item Moreover, a large interest in the AI sector is quantization and model
 		      shrinking. The more significant your floating points, the larger your model. If
 		      you can model how floating point interactions accrue error, you can make
@@ -97,8 +96,8 @@ bool add_zero(unsigned n) {
 	\]
 	\vspace{0.8em}
 \end{frame}
-\begin{frame}{Goal of this Project}
-	\textbf{Goal of this thesis} Enable GPU execution of these computations
+\begin{frame}{Goal of this thesis:}
+	\textbf{Goal of this thesis:} Enable GPU execution of these computations
 	while leveraging their numerical guarantees to make smaller, more accurate models.
 
 	\bigskip
@@ -141,7 +140,7 @@ bool add_zero(unsigned n) {
 		\end{column}
 	\end{columns}
 	\vspace{1em}
-	\textbf{Example:} Matrix multiplying million by million tensors requires millions of additions and multiplications. This is not efficient on a regular CPU meant to execute control flow, and basic ALU ops.
+	\textbf{Example:} Matrix multiplying 1000 x 1000 tensors requires millions of additions and multiplications. This is not efficient on a regular CPU meant to execute control flow, and basic ALU ops.
 	\medskip
 
 	A GPU can perform many of these at once, making large tensor computations much

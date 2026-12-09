@@ -59,7 +59,7 @@ d = torch.add(c, b)
 \end{frame}
 
 \begin{frame}[fragile]{Challenge: Compile Time Versus Runtime Tensors}
-	\textbf{Explicitly specified contents}
+	\textbf{Explicit initialized contents}
 	\begin{lstlisting}[language=Python]
 a = torch.tensor([[1, 2], [3, 4]])
 \end{lstlisting}
@@ -67,8 +67,18 @@ a = torch.tensor([[1, 2], [3, 4]])
 	\begin{lstlisting}[language=Python]
 b = torch.ones((100, 100))
 \end{lstlisting}
-	\textbf{Externally loaded contents}
+	\textbf{Runtime loaded contents}
 	\begin{lstlisting}[language=Python]
 c = torch.from_numpy(np.load("data.npy"))
 \end{lstlisting}
+
+	Loading at compile time allows the compiler to traverse and optimize away
+	things like identity ops (addition of a zero tensor or multiplication by a
+	tensor of ones).
+
+	\medskip
+
+	Note that at runtime, execution is in flight; we cannot significantly impact or
+	eliminate operations. (A fancy way of late time compilation, JIT, can achieve
+	some of this.)
 \end{frame}

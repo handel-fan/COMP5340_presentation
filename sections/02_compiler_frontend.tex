@@ -17,7 +17,6 @@
 	LCNF makes functional programs much easier to read and analyze.
 \end{frame}
 
-
 \begin{frame}{Challenges of Traversing Lean's IR}
 	\begin{itemize}
 		\item A program is a series of declarations, as covered in this course.
@@ -34,6 +33,6 @@
 	\end{itemize}
 
 	\vspace{0.5em}
-	Representing zero and one filled tensors through static analysis can allow the compiler to
-	eliminate entire computations at compile time.
+	Representing zero and one filled tensors at compile time allows the following: static analysis can allow the compiler to
+	eliminate entire computations at compile time. (Effect of adding or multiplying zeros tensors is either eliminating the other matrix or noop)
 \end{frame}
