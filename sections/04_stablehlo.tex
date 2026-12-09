@@ -158,4 +158,33 @@ func.func @matmul(%x: tensor<2x2xf32>,
 		\item The compiler can see the operation, shape, and element type directly.
 	\end{itemize}
 \end{frame}
+\begin{frame}[shrink=10]{Conclusion}
+	In conclusion, my thesis focuses on providing a much faster execution path
+	for a library which increases AI model accuracy. It explores compilation
+	of a functional programming language, which comes with its own difficulties.
 
+	\medskip
+
+	Some challenges I faced were:
+	\begin{itemize}
+		\item Determine which IR stage to lower from.
+		\item Determine what stages of the compiler would exist in my architecture.
+		\item What is given to me for free by the proof solver and functional programming
+		      language.
+		\item What to lower to. I prototyped raw MLIR, then quickly realized it was not very
+		      expressible.
+		\item And many others.
+	\end{itemize}
+
+	\medskip
+
+	I hope I have given you a look into how many unique challenges there are in the
+	compiler world. This is just one of the many challenges, and I encourage anyone
+	to look into open source work or university research work. UMass Lowell has
+	lots of research opportunities in compilers.
+
+	\bigskip
+
+	\centering
+	\Large\textbf{Thanks for listening!}
+\end{frame}

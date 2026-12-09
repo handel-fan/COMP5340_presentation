@@ -56,7 +56,7 @@ bool add_zero(unsigned n) {
 	A verified tensor library written in Lean.
 	\begin{itemize}
 		\item Perform tensor computations such as matrix multiplication.
-		\item Floating point numbers are represented using a fixed number of bits. For
+		\item Floating point numbers are represented using a certain number of bits. For
 		      example, converting a 32-bit float to a 16-bit float can cause some of its
 		      original value to be lost.
 		\item TensorLib examines which bits are lost during this conversion and calculates
@@ -142,5 +142,5 @@ bool add_zero(unsigned n) {
 	A GPU can perform many of these at once, making large tensor computations much
 	faster. \textbf{Many} GPUs (on the order of hundreds of thousands) can speed
 	this up even more. This task requires scheduling, parallelization, etc, all
-	which have been in development at break neck speed by the LLVM foundation.
+	which have been in development at break neck speed in the LLVM codebase.
 \end{frame}

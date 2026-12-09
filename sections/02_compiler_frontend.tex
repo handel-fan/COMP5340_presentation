@@ -1,6 +1,6 @@
 \section{Compiler frontend}
 
-\begin{frame}{Where the Transpiler intervenes}
+\begin{frame}{Where my transpiler intervenes}
 	\centering
 	\begin{tabular}{c}
 		Lean source                                                   \\[0.25em]
@@ -17,22 +17,36 @@
 	LCNF makes functional programs much easier to read and analyze.
 \end{frame}
 
-\begin{frame}{Challenges of Traversing Lean's IR}
+\begin{frame}[fragile]{Challenges of Traversing Lean's IR}
 	\begin{itemize}
 		\item A program is a series of declarations, as covered in this course.
-		\item Register a compiler pass and begin by traversing the list of declarations.
-		\item Recognize function applications and their operands.
-		\item Recover shapes and element types before information is lost (more difficult
-		      than it sounds).
-		\item Distinguish between different kinds of tensors:
-		      \begin{itemize}
-			      \item \texttt{tensor.zeros}: a tensor filled with zeros.
-			      \item \texttt{tensor.ones}: a tensor filled with ones.
-			      \item Runtime tensors: tensors whose values are unknown at compile time.
-		      \end{itemize}
+		\item Register a compiler pass (Tell the compiler to execute something if it finds a
+		      particular symbol) and begin by traversing the list of declarations.
+		\item Recognize function applications (fancy word for calls in functional programming
+		      languages) and their operands.
 	\end{itemize}
 
-	\vspace{0.5em}
-	Representing zero and one filled tensors at compile time allows the following: static analysis can allow the compiler to
-	eliminate entire computations at compile time. (Effect of adding or multiplying zeros tensors is either eliminating the other matrix or noop)
+	\begin{columns}[T,onlytextwidth]
+		\begin{column}{0.48\textwidth}
+			\textbf{Lean}
+			\begin{lstlisting}[language=Lean]
+let a := zeros [2, 2]
+let b := ones [2, 2]
+let c := matmul a b
+\end{lstlisting}
+		\end{column}
+		\begin{column}{0.48\textwidth}
+			\centering
+			\renewcommand{\arraystretch}{1.2}
+			\begin{tabular}{cc}
+				\multicolumn{2}{c}{\fbox{\texttt{c}}}                   \\
+				\multicolumn{2}{c}{$\downarrow$}                        \\
+				\multicolumn{2}{c}{\fbox{Function: \texttt{matmul}}}    \\
+				$\swarrow$                 & $\searrow$                 \\
+				\fbox{Operand: \texttt{a}} & \fbox{Operand: \texttt{b}} \\
+				$\downarrow$               & $\downarrow$               \\
+				\fbox{\texttt{zeros}}      & \fbox{\texttt{ones}}
+			\end{tabular}
+		\end{column}
+	\end{columns}
 \end{frame}
