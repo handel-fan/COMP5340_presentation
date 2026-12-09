@@ -8,8 +8,7 @@
 c = torch.matmul(a, b)
 \end{lstlisting}
 			Existing LLVM compilation tools compile PyTorch to StableHLO, which is an MLIR
-			dialect of LLVM (discussed in the next slide.). StableHLO is then compiled to
-			GPU parallelized machine code.
+			dialect of LLVM. StableHLO is then compiled to GPU parallelized machine code.
 		\end{column}
 		\begin{column}{0.47\textwidth}
 			\centering
@@ -32,6 +31,7 @@ c = torch.matmul(a, b)
 	\end{columns}
 	\medskip
 \end{frame}
+
 \begin{frame}{LLVM: An Alternative to GCC}
 	\begin{itemize}
 		\item GCC is a familiar compiler collection for languages such as C and C++.
@@ -60,24 +60,90 @@ c = torch.matmul(a, b)
 \end{frame}
 
 \begin{frame}{MLIR: Multiple Levels of Representation}
-	MLIR (Multi-Level Intermediate Representation) is part of the LLVM project.
 	\begin{itemize}
-		\item Different kinds of computations need different kinds of IR.
-		\item MLIR allows developers to define specialized IRs called dialects.
-		\item A tensor operation can be represented as a single operation before being
-		      lowered into smaller operations.
+		\item When compiling a Python program, the compiler translates the source code into
+		      an Intermediate Representation (IR).
+		\item Instead of immediately translating this IR into machine instructions, the
+		      compiler can progressively lower it through multiple levels of IR.
+		\item MLIR (Multi-Level Intermediate Representation), part of the LLVM project,
+		      provides a framework for defining and transforming these different levels of
+		      IR.
 	\end{itemize}
-	\vspace{0.6em}
+\end{frame}
+
+\begin{frame}{MLIR: Multiple Levels of Representation}
 	\centering
-	Matrix multiplication $\longrightarrow$ Loops $\longrightarrow$ Machine instructions
-	\par\medskip
-	\raggedright
-	Keeping the tensor operation visible makes tensor-specific optimization easier.
+	\renewcommand{\arraystretch}{1.3}
+	\begin{tabular}{c}
+		\fbox{\textbf{Python Source Code}}                \\
+		$\downarrow$                                      \\
+		\fbox{High-Level IR (Tensor Operations)}          \\
+		$\downarrow$                                      \\
+		\fbox{Mid-Level IR (Loops and Memory Operations)} \\
+		$\downarrow$                                      \\
+		\fbox{Low-Level IR (Scalar Operations)}           \\
+		$\downarrow$                                      \\
+		\fbox{Machine Instructions}
+	\end{tabular}
+\end{frame}
+
+\begin{frame}{MLIR: Why Multiple Levels of IR?}
+	\centering
+	Why do this? Different levels of IR offer different
+	``peeks'' into what to optimize.
+
+	\bigskip
+
+	\begin{columns}[T,onlytextwidth]
+		\begin{column}{0.47\textwidth}
+			\centering
+			\textbf{Low-Level IR}
+
+			\medskip
+			\fbox{\texttt{mul, add, mov, ...}}
+
+			\smallskip
+			$\downarrow$
+
+			\smallskip
+			\fbox{?}
+
+			\medskip
+			\raggedright
+			\small
+			For example, consider trying to optimize matrix multiplication
+			by eliminating a matrix mult operation which multiplies a zeros
+			matrix, if you only see assembly code.
+
+			\medskip
+			\textbf{Practically impossible.}
+		\end{column}
+
+		\begin{column}{0.47\textwidth}
+			\centering
+			\textbf{High-Level IR}
+
+			\medskip
+			\fbox{$A \times \mathbf{0}$}
+
+			\smallskip
+			$\downarrow$
+
+			\smallskip
+			\fbox{$\mathbf{0}$}
+
+			\medskip
+			\raggedright
+			\small
+			However, as displayed in the next slide, some IRs are rich in
+			the information necessary to make that possible.
+		\end{column}
+	\end{columns}
 \end{frame}
 
 \begin{frame}[fragile]{StableHLO: An IR for Tensor Computations}
-	StableHLO (High-Level Operations) is an MLIR dialect developed by OpenXLA.
-	It provides a common set of tensor operations for ML compilers.
+	StableHLO (High-Level Operations) is an MLIR dialect
+	which provides a common set of tensor operations for ML compilers.
 	\begin{lstlisting}
 func.func @matmul(%x: tensor<2x2xf32>,
                   %y: tensor<2x2xf32>) -> tensor<2x2xf32> {

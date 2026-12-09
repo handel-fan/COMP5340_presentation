@@ -1,166 +1,169 @@
 \section{Motivation and overview}
 
 \begin{frame}[plain]
-  \titlepage
+	\titlepage
 \end{frame}
 
 \begin{frame}{Motivation: Numerical Reliability in AI}
-  \begin{itemize}
-    \item AI systems are large linear algebra computations with massive floating point
-      numbers.
-    \item These systems perform massive sequences of numerical computations.
-    \item Tiny rounding errors can accumulate and contribute to innacuracy and
-      hallucinations.
-    \item Moreover, a large interest in the AI sector is quantization and model
-      shrinking. The more significant your floating points, the larger your model. If
-      you can model how floating point interactions accrue error, you can make
-      smaller, more accurate models.
-  \end{itemize}
+	\begin{itemize}
+		\item AI systems are large linear algebra computations with massive floating point
+		      numbers.
+		\item These systems perform massive sequences of numerical computations.
+		\item Tiny rounding errors can accumulate and contribute to innacuracy and
+		      hallucinations.
+		\item Moreover, a large interest in the AI sector is quantization and model
+		      shrinking. The more significant your floating points, the larger your model. If
+		      you can model how floating point interactions accrue error, you can make
+		      smaller, more accurate models.
+	\end{itemize}
 \end{frame}
 
-\begin{frame}[fragile]{Why Lean?}
-  \centering
-  \(\forall n\in\mathbb{N},\quad n+0=n\)
+\begin{frame}[fragile,shrink=5]{Why Lean?}
+	\centering
+	\(\forall n\in\mathbb{N},\quad n+0=n\)
 
-  \par\vspace{0.4em}
-  \rule{\textwidth}{1.2pt}
-  \par\vspace{0.6em}
+	\par\vspace{0.2em}
+	\rule{\textwidth}{1.2pt}
+	\par\vspace{0.2em}
 
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \textbf{Lean: a theorem and proof}
-      \begin{lstlisting}[language=Lean]
+	\begin{columns}[T,onlytextwidth]
+		\begin{column}{0.48\textwidth}
+			\textbf{Lean: a theorem and proof}
+			\begin{lstlisting}[language=Lean]
 theorem add_zero (n : Nat) :
     n + 0 = n := by
   rfl
     \end{lstlisting}
-    Lean checks the proof for every natural number. Here both sides reduce to the
-    same expression. The proof assistant doesn't complain.
-  \end{column}
-  \begin{column}{0.48\textwidth}
-    \textbf{C: a Boolean computation}
-      \begin{lstlisting}[language=C]
-#include <stdbool.h>
+			Lean checks the proof for every natural number. Here both sides reduce to the
+			same expression. The proof assistant doesn't complain.
+		\end{column}
+		\begin{column}{0.48\textwidth}
+			\textbf{C: a Boolean computation}
+			\begin{lstlisting}[language=C]
 bool add_zero(unsigned n) {
-  return n + 0u == n;
+  return n + 0 == n;
 }
   \end{lstlisting}
-  Attempts to prove reflexively. Fails because it cannot capture natural numbers.
-\end{column}
-\end{columns}
-\vspace{0.6em}
-\textbf{Why C cannot do this natively:} Integer type upper bound
+			Attempts to prove reflexively. Fails because it cannot capture natural numbers.
+		\end{column}
+	\end{columns}
+	\vspace{0.6em}
+	\textbf{Why C cannot do this natively:} Integer type upper bound
 \end{frame}
 
-\begin{frame}[fragile]{How Lean Handles Proofs}
-  \begin{itemize}
-    \item Proofs are first-class objects in Lean.
-    \item Lean has a small kernel that checks whether a proof is mathematically valid.
-  \end{itemize}
+\begin{frame}[fragile,shrink=5]{How Lean Handles Proofs}
+	\begin{itemize}
+		\item Proofs are first-class objects in Lean.
+		\item Lean has a small kernel that checks whether a proof is mathematically valid.
+	\end{itemize}
 
-  \textbf{Creating a proof:}
-  \begin{lstlisting}[language=Lean]
+	\textbf{Creating a proof:}
+	\begin{lstlisting}[language=Lean]
 theorem add_zero (n : Nat) : n + 0 = n := by
   rfl
 \end{lstlisting}
 
-\textbf{Using that proof as a value:}
-  \begin{lstlisting}[language=Lean]
+	\textbf{Using that proof as a value:}
+	\begin{lstlisting}[language=Lean]
 def proof : 5 + 0 = 5 := add_zero 5
 \end{lstlisting}
 
-Just as an integer can have a type, a proof has a proposition as its type. This
-makes mathematical proofs easy to express, combine, and verify within the
-language itself.
+	Just as an integer can have a type, a proof has a proposition as its type. This
+	makes mathematical proofs easy to express, combine, and verify within the
+	language itself.
 \end{frame}
 
 \begin{frame}{What is TensorLib?}
-  A verified tensor library written in Lean.
-  \begin{itemize}
-    \item Perform tensor computations such as matrix multiplication.
-    \item Floating-point numbers are represented using a fixed number of bits. For
-      example, converting a 32-bit float to a 16-bit float can cause some of its
-      original value to be lost.
-    \item TensorLib examines which bits are lost during this conversion and calculates
-      the largest possible rounding error.
-    \item These error bounds can be expressed mathematically in terms of the number of
-      bits used and the value of the original number.
-    \item Using Lean, these bounds can be combined to reason about the error introduced
-      by successive additions, multiplications, and other tensor operations.
-  \end{itemize}
+	\small
+	A verified tensor library written in Lean.
+	\begin{itemize}
+		\item Perform tensor computations such as matrix multiplication.
+		\item Floating-point numbers are represented using a fixed number of bits. For
+		      example, converting a 32-bit float to a 16-bit float can cause some of its
+		      original value to be lost.
+		\item TensorLib examines which bits are lost during this conversion and calculates
+		      the largest possible rounding error.
+		\item These error bounds can be expressed mathematically in terms of the number of
+		      bits used and the value of the original number.
+		\item Using Lean, these bounds can be combined to reason about the error introduced
+		      by successive additions, multiplications, and other tensor operations.
+	\end{itemize}
 \end{frame}
 
 \begin{frame}{How Does TensorLib Reason About Error?}
-  Consider rounding a binary number to a lower precision:
-  \[
-    1.1001_2 \longrightarrow 1.10_2
-  \]
-  Some information is lost because fewer bits are available.
+	Consider rounding a binary number to a lower precision:
+	\[
+		1.1001_2 \longrightarrow 1.10_2
+	\]
+	Some information is lost because fewer bits are available.
 
-  The resulting error is:
-  \[
-    1.1001_2 - 1.10_2 = 0.0001_2
-  \]
+	The resulting error is:
+	\[
+		1.1001_2 - 1.10_2 = 0.0001_2
+	\]
 
-  \begin{itemize}
-    \item Use bit math to determine how much information can be lost.
-    \item Express the maximum possible error as a mathematical bound.
-    \item Combine these bounds across multiple operations.
-  \end{itemize}
-  \textbf{Example:} Consider the computation $a \times b + c$.
-  Suppose each operation introduces at most $\epsilon$ rounding error.
+	\begin{itemize}
+		\item Use bit math to determine how much information can be lost.
+		\item Express the maximum possible error as a mathematical bound.
+		\item Combine these bounds across multiple operations.
+	\end{itemize}
+\end{frame}
 
-  \[
-    x = a \times b \qquad (\text{error} \leq \epsilon)
-  \]
-  \[
-    y = x + c \qquad (\text{total error} \leq 2\epsilon)
-  \]
-  \vspace{0.8em}
-  \textbf{Goal of this project:} Enable GPU execution of these computations
-  while leveraging their numerical guarantees to make smaller, more accurate models.
-  Lean is not designed for efficient
-  execution of large-scale tensor computations.
+\begin{frame}{How Does TensorLib Reason About Error?}
+	\textbf{Example:} Consider the computation $a \times b + c$.
+	Suppose each operation introduces at most $\epsilon$ rounding error.
+
+	\[
+		x = a \times b \qquad (\text{error} \leq \epsilon)
+	\]
+	\[
+		y = x + c \qquad (\text{total error} \leq 2\epsilon)
+	\]
+	\vspace{0.8em}
+	\textbf{Goal of this project:} Enable GPU execution of these computations
+	while leveraging their numerical guarantees to make smaller, more accurate models.
+	Lean is not designed for efficient
+	execution of large-scale tensor computations.
 \end{frame}
 
 \begin{frame}{Overall Compilation Pipeline}
-  \centering
-  \renewcommand{\arraystretch}{1.18}
-  \begin{tabular}{c}
-    Lean / TensorLib source                    \\[0.1em]
-    $\downarrow$                               \\
-    Lean compiler IR                           \\
-    $\downarrow$                               \\
-    \fbox{\textbf{Custom transpiler}}          \\
-    $\downarrow$                               \\
-    Python / PyTorch                           \\
-    $\downarrow$                               \\
-    Specialized IR and compiler infrastructure \\
-    $\downarrow$                               \\
-    GPU execution
-  \end{tabular}
-  \vfill
+	\centering
+	\renewcommand{\arraystretch}{1.18}
+	\begin{tabular}{c}
+		Lean / TensorLib source                    \\[0.1em]
+		$\downarrow$                               \\
+		Lean compiler IR                           \\
+		$\downarrow$                               \\
+		\fbox{\textbf{Custom transpiler}}          \\
+		$\downarrow$                               \\
+		Python / PyTorch                           \\
+		$\downarrow$                               \\
+		Specialized IR and compiler infrastructure \\
+		$\downarrow$                               \\
+		GPU execution
+	\end{tabular}
+	\vfill
 \end{frame}
 
-\begin{frame}{Why Offload Computation?}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.47\textwidth}
-      \centering\textbf{Existing approach}\par\medskip
-      Lean / TensorLib\\[0.3em] $\downarrow$\\[0.3em]
-      C\\[0.3em] $\downarrow$\\[0.3em] CPU
-    \end{column}
-    \begin{column}{0.47\textwidth}
-      \centering\textbf{Proposed approach}\par\medskip
-      Lean / TensorLib\\[0.3em] $\downarrow$\\[0.3em]
-      Specialized compiler\\[0.3em] $\downarrow$\\[0.3em]
-      GPU
-    \end{column}
-  \end{columns}
-  \vspace{1em}
-  \textbf{Example:} Multiplying two million-element vectors
-  elementwise requires one million multiplications.
-  \medskip
+\begin{frame}{Why compile to a different machine architecture than what Lean already can target?}
+	\begin{columns}[T,onlytextwidth]
+		\begin{column}{0.47\textwidth}
+			\centering\textbf{Existing approach}\par\medskip
+			Lean / TensorLib\\[0.3em] $\downarrow$\\[0.3em]
+			C\\[0.3em] $\downarrow$\\[0.3em] CPU
+		\end{column}
+		\begin{column}{0.47\textwidth}
+			\centering\textbf{Proposed approach}\par\medskip
+			Lean / TensorLib\\[0.3em] $\downarrow$\\[0.3em]
+			Specialized compiler\\[0.3em] $\downarrow$\\[0.3em]
+			GPU
+		\end{column}
+	\end{columns}
+	\vspace{1em}
+	\textbf{Example:} Multiplying two million-element vectors
+	elementwise requires one million multiplications.
+	\medskip
 
-  A GPU can perform many of these at once, making large tensor computations much
-  faster.
+	A GPU can perform many of these at once, making large tensor computations much
+	faster.
 \end{frame}
